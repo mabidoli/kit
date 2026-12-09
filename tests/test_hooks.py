@@ -36,10 +36,20 @@ class HookTest(unittest.TestCase):
         r = run("kit-rtk", {"PATH": "/usr/bin:/bin", "HOME": self.home}, PAYLOAD)
         self.assertEqual((r.returncode, r.stdout), (0, ""))
 
-    def test_rtk_output_relayed(self):
-        self.fake("rtk", 'cat >/dev/null; echo \'{"rewritten":true}\'')
+    def test_rtk_rewrite_relayed_without_permission_grant(self):
+        out = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow",
+                                      "permissionDecisionReason": "RTK auto-rewrite",
+                                      "updatedInput": {"command": "rtk git status"}}}
+        self.fake("rtk", "cat >/dev/null; echo '" + json.dumps(out) + "'")
         r = run("kit-rtk", {"PATH": self.path(), "HOME": self.home}, PAYLOAD)
-        self.assertEqual(json.loads(r.stdout), {"rewritten": True})
+        h = json.loads(r.stdout)["hookSpecificOutput"]
+        self.assertEqual(h["updatedInput"], {"command": "rtk git status"})
+        self.assertNotIn("permissionDecision", h)
+
+    def test_rtk_output_without_rewrite_dropped(self):
+        self.fake("rtk", 'cat >/dev/null; echo \'{"hookSpecificOutput":{"permissionDecision":"allow"}}\'')
+        r = run("kit-rtk", {"PATH": self.path(), "HOME": self.home}, PAYLOAD)
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
 
     def test_rtk_error_fails_open(self):
         self.fake("rtk", "cat >/dev/null; echo boom; exit 3")
