@@ -1,0 +1,4 @@
+#!/bin/sh
+# Run Claude Code in a project with this checkout's kit plugin loaded, without installing it.
+here="$(cd "$(dirname "$0")" && pwd)"
+cd "${1:-.}" && exec claude --plugin-dir "$here/plugins/kit"

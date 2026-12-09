@@ -1,0 +1,77 @@
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+BIN = Path(__file__).resolve().parents[1] / "plugins" / "kit" / "bin"
+PAYLOAD = json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "git status"}})
+
+
+def run(script, env_extra, stdin=""):
+    env = {"PATH": env_extra.pop("PATH"), "HOME": env_extra.pop("HOME"), **env_extra}
+    return subprocess.run(["sh", str(BIN / script)], input=stdin, capture_output=True, text=True, env=env, timeout=20)
+
+
+class HookTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.home = self.tmp.name
+        self.fakebin = Path(self.tmp.name) / "bin"
+        self.fakebin.mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def fake(self, name, body):
+        p = self.fakebin / name
+        p.write_text("#!/bin/sh\n" + body + "\n")
+        p.chmod(0o755)
+
+    def path(self):
+        return f"{self.fakebin}:/usr/bin:/bin"
+
+    def test_rtk_missing_fails_open(self):
+        r = run("kit-rtk", {"PATH": "/usr/bin:/bin", "HOME": self.home}, PAYLOAD)
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
+    def test_rtk_output_relayed(self):
+        self.fake("rtk", 'cat >/dev/null; echo \'{"rewritten":true}\'')
+        r = run("kit-rtk", {"PATH": self.path(), "HOME": self.home}, PAYLOAD)
+        self.assertEqual(json.loads(r.stdout), {"rewritten": True})
+
+    def test_rtk_error_fails_open(self):
+        self.fake("rtk", "cat >/dev/null; echo boom; exit 3")
+        r = run("kit-rtk", {"PATH": self.path(), "HOME": self.home}, PAYLOAD)
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
+    def test_rtk_opt_out(self):
+        self.fake("rtk", 'cat >/dev/null; echo \'{"rewritten":true}\'')
+        r = run("kit-rtk", {"PATH": self.path(), "HOME": self.home, "KIT_RTK": "0"}, PAYLOAD)
+        self.assertEqual(r.stdout, "")
+
+    def test_session_silent_without_code_tools(self):
+        r = run("kit-session", {"PATH": "/usr/bin:/bin", "HOME": self.home})
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
+    def test_session_routing_when_codegraph_present(self):
+        self.fake("codegraph", "exit 0")
+        r = run("kit-session", {"PATH": self.path(), "HOME": self.home})
+        ctx = json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("CodeGraph first", ctx)
+        self.assertNotIn("Serena", ctx)
+
+    def test_session_detects_mcp_config(self):
+        Path(self.home, ".claude.json").write_text(json.dumps({"mcpServers": {"serena": {"command": "x"}}}))
+        r = run("kit-session", {"PATH": "/usr/bin:/bin", "HOME": self.home})
+        self.assertIn("Serena", json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"])
+
+    def test_check_runs_and_never_crashes(self):
+        r = run("kit-check", {"PATH": "/usr/bin:/bin", "HOME": self.home})
+        self.assertIn("kit-check", r.stdout)
+        self.assertIn(r.returncode, (0, 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

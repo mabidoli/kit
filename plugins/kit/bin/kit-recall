@@ -1,0 +1,5 @@
+#!/bin/sh
+# kit-recall: search earlier Claude Code sessions on this machine (read-only).
+root="$(cd "$(dirname "$0")/.." && pwd)"
+command -v python3 >/dev/null 2>&1 || { echo "kit-recall needs python3 (3.9+)." >&2; exit 1; }
+exec python3 "$root/lib/recall.py" "$@"

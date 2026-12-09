@@ -1,0 +1,6 @@
+{
+  "hooks": {
+    "SessionStart": [{ "matcher": "startup|resume|clear|compact", "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/kit-session\"", "timeout": 5 }] }],
+    "PreToolUse":   [{ "matcher": "Bash", "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/kit-rtk\"", "timeout": 5 }] }]
+  }
+}

@@ -1,0 +1,32 @@
+#!/bin/sh
+# kit-check: what this machine has and lacks for the kit marketplace. Changes nothing.
+ok=0; warn=0; fail=0
+say() { printf '  %-5s %-12s %s\n' "$1" "$2" "$3"; case $1 in OK) ok=$((ok+1));; WARN) warn=$((warn+1));; FAIL) fail=$((fail+1));; esac; }
+ver() { "$@" 2>/dev/null | head -1; }
+echo "kit-check — $(uname -s) $(uname -m)"
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import sys; sys.exit(sys.version_info < (3,9))'; then
+  say OK python3 "$(ver python3 --version)"
+else
+  say FAIL python3 "missing or older than 3.9 — kit-recall and precedent need it (install Xcode CLT / python3)"
+fi
+command -v git >/dev/null 2>&1 && say OK git "$(ver git --version)" || say FAIL git "missing — precedent and the build skills need it"
+command -v claude >/dev/null 2>&1 && say OK claude "$(ver claude --version)" || say FAIL claude "Claude Code not on PATH"
+if command -v rtk >/dev/null 2>&1; then
+  v=$(rtk --version 2>/dev/null | awk '{print $2}')
+  case "$v" in 1.*) say OK rtk "$v (output compression on; KIT_RTK=0 turns it off)";; *) say WARN rtk "$v — tested with 1.2.x";; esac
+else
+  say WARN rtk "not installed — commands run uncompressed (brew install rtk)"
+fi
+command -v gh >/dev/null 2>&1 && say OK gh "$(ver gh --version)" || say WARN gh "not installed — sitrep can't read CI runs"
+for t in codegraph serena; do
+  command -v $t >/dev/null 2>&1 && say OK $t "on PATH (routing guidance on)" || say INFO $t "not installed (optional)"
+done
+cfg="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json"
+for p in kit precedent; do
+  if [ -f "$cfg" ] && grep -q "\"$p@" "$cfg"; then say OK "$p" "plugin installed"
+  else say WARN "$p" "plugin not installed — /plugin install $p@kit"; fi
+done
+n=$(ls "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects" 2>/dev/null | wc -l | tr -d ' ')
+say INFO recall "$n project folders of past sessions on this machine"
+echo "  $ok ok, $warn warn, $fail fail"
+[ $fail = 0 ]

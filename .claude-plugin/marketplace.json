@@ -1,0 +1,17 @@
+{
+  "name": "kit",
+  "owner": { "name": "mabidoli" },
+  "metadata": { "description": "mabidoli's Claude Code kit: the working skills plus project memory." },
+  "plugins": [
+    {
+      "name": "kit",
+      "source": "./plugins/kit",
+      "description": "Prime, rulesmith, blueprint/construct/prove/critique, rootcause/mend, sitrep, recall, and rtk output compression."
+    },
+    {
+      "name": "precedent",
+      "source": { "source": "git-subdir", "url": "mabidoli/precedent", "path": "solution" },
+      "description": "Project memory: keeps what was agreed (who, why, where, until when), retires stale rules, blocks rules that keep being broken."
+    }
+  ]
+}

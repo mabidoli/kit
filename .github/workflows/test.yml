@@ -1,0 +1,21 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: git config --global init.defaultBranch main
+      - run: python -m unittest discover -s tests -t . -v
+      - name: manifests parse
+        run: |
+          python -c "import json; [json.load(open(p)) for p in ['.claude-plugin/marketplace.json','plugins/kit/.claude-plugin/plugin.json','plugins/kit/hooks/hooks.json']]"
+      - name: shell scripts parse
+        run: for f in plugins/kit/bin/kit-check plugins/kit/bin/kit-rtk plugins/kit/bin/kit-session plugins/kit/bin/kit-recall try-kit; do sh -n "$f"; done
