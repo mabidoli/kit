@@ -1,6 +1,6 @@
 {
   "name": "kit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A portable working kit: prime a repo, write path-scoped rules from the code (rulesmith), plan → build → prove → critique, root-cause and mend bugs, re-verified sitreps, recall of earlier sessions, and compressed command output.",
   "author": { "name": "mabidoli" },
   "license": "MIT",

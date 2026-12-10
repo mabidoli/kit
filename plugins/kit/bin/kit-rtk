@@ -6,6 +6,9 @@
 [ "${KIT_RTK:-1}" = "0" ] && exit 0
 command -v rtk >/dev/null 2>&1 || exit 0
 input="$(cat)"
+# Auto mode reviews the command before hooks run; rewriting it afterwards voids that
+# review and makes every rewritten call bounce. Leave commands alone in auto mode.
+case "$input" in *'"permission_mode":"auto"'*|*'"permission_mode": "auto"'*) exit 0 ;; esac
 out="$(printf '%s' "$input" | rtk hook claude 2>/dev/null)" || exit 0
 [ -z "$out" ] && exit 0
 printf '%s' "$out" | python3 -c '

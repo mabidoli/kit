@@ -56,6 +56,12 @@ class HookTest(unittest.TestCase):
         r = run("kit-rtk", {"PATH": self.path(), "HOME": self.home}, PAYLOAD)
         self.assertEqual((r.returncode, r.stdout), (0, ""))
 
+    def test_rtk_skipped_in_auto_mode(self):
+        self.fake("rtk", 'cat >/dev/null; echo \'{"hookSpecificOutput":{"updatedInput":{"command":"rtk git status"}}}\'')
+        payload = json.dumps({"tool_name": "Bash", "permission_mode": "auto", "tool_input": {"command": "git status"}})
+        r = run("kit-rtk", {"PATH": self.path(), "HOME": self.home}, payload)
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
     def test_rtk_opt_out(self):
         self.fake("rtk", 'cat >/dev/null; echo \'{"rewritten":true}\'')
         r = run("kit-rtk", {"PATH": self.path(), "HOME": self.home, "KIT_RTK": "0"}, PAYLOAD)

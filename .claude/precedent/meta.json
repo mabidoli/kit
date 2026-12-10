@@ -1,0 +1,23 @@
+{
+  "failures": [],
+  "items": {},
+  "lc_pending": [],
+  "pending": [],
+  "retired": [],
+  "sessions": {
+    "695dde4b-c5bd-463b-bcf7-6b9c5b7d65e2": {
+      "injected": [],
+      "notices": [
+        "hygiene"
+      ],
+      "started": "2026-12-09T18:55:30"
+    },
+    "b637dbbb-688d-44dc-988c-72dc9546a8ac": {
+      "injected": [],
+      "notices": [
+        "hygiene"
+      ],
+      "started": "2026-12-09T18:56:16"
+    }
+  }
+}
