@@ -24,6 +24,8 @@ Needs `python3` 3.9+ and `git`. Optional: [`rtk`](https://github.com/rtk-ai/rtk)
 | `/kit:critique [target]` | Fresh-context reviewers (correctness, security, conventions + tests) in parallel; verified, ranked findings. |
 | `/kit:rootcause <bug>` | Reproduce with a failing test, trace the causal chain with evidence, write `plans/rca-*.md`. Never fixes. |
 | `/kit:mend [rca]` | Fix from the RCA, red → green, with its prevention item done. |
+| `/kit:deepen <task>` | Rewrite a task into a deeper version before any work starts: what a top professional would add, the raw material, the methods, and the outside check that proves the result. Runs only after you approve the rewritten prompt. |
+| `repeats` | Find requests you keep making across sessions (`kit-repeats`) and propose a standing outcome for each, with a check and a mechanism. Claude uses it when you ask "what do I keep asking for". Proposes only. |
 | `sitrep` | Goal / state / next for one scope, with every state claim re-verified. Claude uses it when you ask "where are we". |
 | `recall` | Find earlier sessions on this machine by topic or date (`kit-recall`). Claude uses it when you ask "what did we do about…". |
 
@@ -41,13 +43,14 @@ Rulesmith and precedent share `.claude/rules/`: rulesmith owns the rule files it
 | Event | What | Off switch |
 |---|---|---|
 | `PreToolUse` (Bash) | If `rtk` is installed, rewrites the command through `rtk hook claude` so long output comes back compressed. Without rtk, does nothing. | `KIT_RTK=0` |
+| `UserPromptSubmit` | When a session opens with a short task-level request that names no outcome, adds one line asking Claude to state the outcome it assumes and the outside check that would prove it, then carry on. Silent for questions, slash commands, steering words and every prompt after the first. Never blocks or rewrites a prompt. | `KIT_ALTITUDE=0` |
 | `SessionStart` | If CodeGraph or Serena is installed or configured as an MCP server, adds three lines of routing guidance (CodeGraph for structure, Serena for exact symbols). Otherwise adds nothing. | uninstall the tool |
 
-Both fail open: a missing tool or an error never blocks a command or a session.
+All three fail open: a missing tool or an error never blocks a command, a prompt or a session.
 
 ## No network, no model calls
 
-The plugin's own code makes no network or model calls. `kit-recall` reads local files only.
+The plugin's own code makes no network or model calls. `kit-recall` and `kit-repeats` read local files only.
 
 ## Develop
 
@@ -58,5 +61,7 @@ claude plugin validate . && claude plugin validate plugins/kit
 ```
 
 ## Credits
+
+`/kit:deepen`, `repeats`, the opening-prompt hook and the Goal/Proof wording in `/kit:blueprint` apply ideas from Felix Rieseberg's ["How to be more ambitious"](https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/): ask for the outcome, go deeper instead of bigger, and let something outside the conversation judge the result.
 
 The CodeGraph/Serena routing guidance and the rtk hook pattern are adapted from [agentmesh](https://github.com/sasanchezcorrea/agent-mesh) (MIT).
