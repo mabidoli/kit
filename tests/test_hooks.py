@@ -83,6 +83,44 @@ class HookTest(unittest.TestCase):
         r = run("kit-session", {"PATH": "/usr/bin:/bin", "HOME": self.home})
         self.assertIn("Serena", json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"])
 
+    def altitude(self, prompt, transcript=None, **env):
+        payload = json.dumps({"hook_event_name": "UserPromptSubmit", "session_id": "s1",
+                              "transcript_path": transcript or str(Path(self.home) / "none.jsonl"), "prompt": prompt})
+        return run("kit-altitude", {"PATH": os.environ["PATH"], "HOME": self.home, **env}, payload)
+
+    def test_altitude_nudges_short_opening_task(self):
+        r = self.altitude("fix the flaky checkout test on main")
+        h = json.loads(r.stdout)["hookSpecificOutput"]
+        self.assertEqual(h["hookEventName"], "UserPromptSubmit")
+        self.assertIn("outcome", h["additionalContext"])
+        self.assertNotIn("decision", json.loads(r.stdout))
+
+    def test_altitude_silent_when_not_an_opening_task(self):
+        for prompt in ("status", "yes go ahead", "/kit:sitrep the api", "why does the checkout test fail on main?",
+                       "how does the refund flow work today", "fix the checkout test so that main stays green",
+                       "keep the nightly build under ten minutes", "fix " + "the checkout test " * 12):
+            r = self.altitude(prompt)
+            self.assertEqual((r.returncode, r.stdout), (0, ""), prompt)
+
+    def test_altitude_silent_after_first_reply(self):
+        t = Path(self.home) / "t.jsonl"
+        t.write_text('{"type":"user","message":{"content":"hi"}}\n{"type":"assistant","message":{"content":[]}}\n')
+        r = self.altitude("fix the flaky checkout test on main", transcript=str(t))
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
+    def test_altitude_nudges_when_transcript_has_no_reply_yet(self):
+        t = Path(self.home) / "t.jsonl"
+        t.write_text('{"type":"system","subtype":"hook"}\n')
+        self.assertIn("additionalContext", self.altitude("fix the flaky checkout test on main", transcript=str(t)).stdout)
+
+    def test_altitude_opt_out_and_bad_input_fail_open(self):
+        r = self.altitude("fix the flaky checkout test on main", KIT_ALTITUDE="0")
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+        r = run("kit-altitude", {"PATH": os.environ["PATH"], "HOME": self.home}, "not json")
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+        r = run("kit-altitude", {"PATH": self.path() + ":/nonexistent", "HOME": self.home}, "{}")
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
     def test_check_runs_and_never_crashes(self):
         r = run("kit-check", {"PATH": "/usr/bin:/bin", "HOME": self.home})
         self.assertIn("kit-check", r.stdout)

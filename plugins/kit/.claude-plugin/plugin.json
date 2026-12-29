@@ -1,7 +1,7 @@
 {
   "name": "kit",
-  "version": "0.1.2",
-  "description": "A portable working kit: prime a repo, write path-scoped rules from the code (rulesmith), plan → build → prove → critique, root-cause and mend bugs, re-verified sitreps, recall of earlier sessions, and compressed command output.",
+  "version": "0.1.3",
+  "description": "A portable working kit: prime a repo, write path-scoped rules from the code (rulesmith), plan → build → prove → critique, root-cause and mend bugs, re-verified sitreps, recall of earlier sessions, deepen a task before starting it, repeats that should become standing outcomes, and compressed command output.",
   "author": { "name": "mabidoli" },
   "license": "MIT",
   "keywords": ["workflow", "rules", "tdd", "recall", "sitrep"]

@@ -6,7 +6,7 @@
     {
       "name": "kit",
       "source": "./plugins/kit",
-      "description": "Prime, rulesmith, blueprint/construct/prove/critique, rootcause/mend, sitrep, recall, and rtk output compression."
+      "description": "Prime, rulesmith, blueprint/construct/prove/critique, rootcause/mend, sitrep, recall, deepen, repeats, and rtk output compression."
     },
     {
       "name": "precedent",

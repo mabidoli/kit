@@ -19,4 +19,4 @@ jobs:
         run: |
           python -c "import json; [json.load(open(p)) for p in ['.claude-plugin/marketplace.json','plugins/kit/.claude-plugin/plugin.json','plugins/kit/hooks/hooks.json']]"
       - name: shell scripts parse
-        run: for f in plugins/kit/bin/kit-check plugins/kit/bin/kit-rtk plugins/kit/bin/kit-session plugins/kit/bin/kit-recall try-kit; do sh -n "$f"; done
+        run: for f in plugins/kit/bin/kit-check plugins/kit/bin/kit-rtk plugins/kit/bin/kit-session plugins/kit/bin/kit-recall plugins/kit/bin/kit-repeats plugins/kit/bin/kit-altitude try-kit; do sh -n "$f"; done
