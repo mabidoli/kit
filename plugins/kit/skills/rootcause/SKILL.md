@@ -2,7 +2,6 @@
 name: rootcause
 description: Root-cause analysis for one specific bug — reproduce it with a failing test, trace the causal chain to the actual defect with evidence, and write an RCA plus a test plan to plans/rca-<slug>.md. Diagnoses only; never fixes. Hand the result to /kit:mend.
 argument-hint: <bug description, error message, or failing scenario>
-disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Agent, Write(plans/*), Write(**/tests/**), Write(**/test_*.py), Write(**/*_test.py), Write(**/*.test.*), Write(**/*.spec.*), Bash(git log *), Bash(git diff *), Bash(git blame *), Bash(docker compose ps), Bash(docker compose logs *)
 ---
 # Root cause

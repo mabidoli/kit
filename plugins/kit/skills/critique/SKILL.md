@@ -2,7 +2,6 @@
 name: critique
 description: Runs the test suites, then an independent review by fresh-context reviewer agents (correctness, security, conventions + test quality) in parallel, synthesized into verified, ranked findings; re-runs the tests before closing. Doesn't modify source. Use after /kit:prove, before committing.
 argument-hint: [branch | path | blank for the working-tree diff]
-disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Agent, Bash(git diff *), Bash(git status *), Bash(git log *), Bash(git show *)
 ---
 # Critique

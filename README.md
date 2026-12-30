@@ -29,6 +29,8 @@ Needs `python3` 3.9+ and `git`. Optional: [`rtk`](https://github.com/rtk-ai/rtk)
 | `sitrep` | Goal / state / next for one scope, with every state claim re-verified. Claude uses it when you ask "where are we". |
 | `recall` | Find earlier sessions on this machine by topic or date (`kit-recall`). Claude uses it when you ask "what did we do about…". |
 
+**Who can run them.** You can start any skill by typing it. Claude and its subagents can also invoke every skill through the Skill tool, except `/kit:deepen`, which waits for your approval and so only runs when you type it. `/kit:blueprint` needs plan mode, which subagents do not have: run by an agent it saves the plan as `Status: DRAFT — not approved`, and `/kit:construct` refuses a DRAFT plan until you approve it.
+
 The build skills form a loop: **prime → rulesmith → blueprint → construct → prove → critique**, and for bugs **rootcause → mend**. Critique's rule candidates feed back into `rulesmith from-critique`.
 
 ## Memory: two kinds

@@ -2,7 +2,6 @@
 name: mend
 description: Fix a bug from an RCA in plans/ using strict red-green — confirm the reproducing test fails, apply the smallest fix for the proven root cause, watch it go green, then run the whole suite. Use after /kit:rootcause.
 argument-hint: <RCA path, e.g. plans/rca-duplicate-links.md> (default: newest rca-* file)
-disable-model-invocation: true
 ---
 # Mend
 

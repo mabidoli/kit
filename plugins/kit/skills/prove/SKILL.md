@@ -2,7 +2,6 @@
 name: prove
 description: Prove the work functions with evidence — discovers the project's build/test/run commands, executes them, smoke-tests the running stack, and reports PASS/FAIL per check with the real output. Reports failures; never patches them. Use before claiming anything is done.
 argument-hint: [plan path or "quick" to skip the stack smoke test]
-disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Bash
 ---
 # Prove

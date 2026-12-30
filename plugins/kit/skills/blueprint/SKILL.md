@@ -1,8 +1,7 @@
 ---
 name: blueprint
-description: Design an implementation using Claude Code's plan mode — explore with Explore agents, design with a Plan agent, get the user's approval, then save the approved plan to plans/<slug>.md. Use before any non-trivial change.
+description: Design an implementation using Claude Code's plan mode — explore with Explore agents, design with a Plan agent, get the user's approval, then save the approved plan to plans/<slug>.md. Run by an agent, which cannot use plan mode, it saves a DRAFT plan for the person to approve. Use before any non-trivial change.
 argument-hint: <feature, bug or task>
-disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Agent, EnterPlanMode, ExitPlanMode, Write(plans/*)
 ---
 # Blueprint
@@ -12,6 +11,7 @@ Task: $ARGUMENTS
 The value of this skill is that **nothing gets built until the user has approved a plan**. Use the harness's plan mode so that is enforced, not promised.
 
 1. Call `EnterPlanMode`. From here until approval you may not edit source files.
+   **No plan mode available** (you are a subagent, or the run is headless, so `EnterPlanMode` cannot be called or the person cannot be asked): the approval still belongs to the person. Follow steps 2–5 without plan mode and edit no source files. Write the plan to `plans/<kebab-slug>.md` with `Status: DRAFT — not approved` as its first line, then return the path, a 3-line summary and any open question to whoever called you. Do not build from it. Only the person's approval removes the DRAFT line.
 2. **Explore** — if `/kit:prime` has not run this session (if `ai-tasks/<feature>/prime-report.md` exists, read it instead), launch 1–3 parallel `Agent` calls (`subagent_type: "Explore"`) scoped to the files this task touches. Reuse existing patterns; note `path:line`.
 3. **Clarify only what blocks** — one short question to the user if a decision changes the design; otherwise record an explicit assumption.
 4. **Design** — launch one `Agent` with `subagent_type: "Plan"`, giving it the task, the exploration findings and the constraints from `CLAUDE.md` + matching `.claude/rules/`. Challenge its output: is there a smaller change that meets the goal?
