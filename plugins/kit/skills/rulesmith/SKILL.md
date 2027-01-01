@@ -2,7 +2,6 @@
 name: rulesmith
 description: Generate or audit the project's .claude/rules/ — scans the codebase for its real folders, languages and conventions, proposes which rule activates for which paths, and writes path-scoped rule files plus a rules map in CLAUDE.md. Use on a new or inherited repo, to check that rules still match the code, or to turn /kit:critique findings into rules.
 argument-hint: "[generate (default) | audit | from-critique]"
-disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Agent, Write(.claude/rules/*), Edit(.claude/rules/*), Edit(CLAUDE.md), Bash(ls *), Bash(git ls-files *), Bash(mkdir -p .claude/rules)
 ---
 # Rulesmith

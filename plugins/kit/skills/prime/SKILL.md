@@ -2,7 +2,6 @@
 name: prime
 description: Get oriented in a repo before touching anything, and optionally prime context for one feature. Maps stack, entry points, commands, conventions and risks with parallel read-only Explore agents, reports a briefing, and with a feature name also writes ai-tasks/<feature>/prime-report.md for planning. Use at session start, on an inherited or unfamiliar repo, or before planning a feature.
 argument-hint: "[feature-name or focus area, e.g. checkout-refunds or \"auth\"]"
-disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Agent, Bash(git status *), Bash(git log *), Bash(git branch *), Bash(git ls-files *), Bash(ls *), Bash(kit-recall *), Write(ai-tasks/**)
 ---
 # Prime

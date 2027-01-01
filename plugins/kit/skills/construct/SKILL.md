@@ -2,13 +2,12 @@
 name: construct
 description: Build an approved plan from plans/ — step by step, tests alongside code, parallel subagents only for independent steps with disjoint files, ticking checkboxes as it goes. Use after /kit:blueprint.
 argument-hint: <plan path, e.g. plans/add-login.md> (default: newest plan)
-disable-model-invocation: true
 ---
 # Construct
 
 Plan: $ARGUMENTS (if empty, the newest file in `plans/`; if none exists, stop and suggest `/kit:blueprint`).
 
-1. Read the plan, `CLAUDE.md`, and the `.claude/rules/` files whose `paths:` match what you will touch. Confirm the working tree state with `git status` and say if it's dirty.
+1. If the plan's first line says `Status: DRAFT`, stop: it has not been approved. Say so and ask for the person's approval (or `/kit:blueprint`); never remove the DRAFT line yourself. Otherwise read the plan, `CLAUDE.md`, and the `.claude/rules/` files whose `paths:` match what you will touch. Confirm the working tree state with `git status` and say if it's dirty.
 2. Group steps into waves. A wave may run in parallel **only** if its steps touch disjoint files — dispatch those as background `Agent`s (default `model: "sonnet"`; `haiku` for mechanical edits), each given its exact step, files, and the relevant rules. Everything else runs sequentially in this session. Prefer 2–4 agents per wave, and never run repo-wide git operations while agents are active.
 3. **Strict red → green → refactor, from the plan's Test plan.** For each step: write its planned tests (use the plan's IDs in the test names or comments), run them and confirm they **fail for the right reason** (red), then implement until they pass (green). A test that passes before the code exists is wrong — fix the test. Do not weaken or delete a planned test to get green; if one is wrong, record it under **Deviations**.
    After each step or wave run the planned tests for that step plus the surrounding suite (commands from `CLAUDE.md`). Tick a step's checkbox only when its tests exist **and** pass. Add any tests you discover are needed to the Test plan table as new IDs. Keep a one-line **Red/Green log** at the bottom of the plan (`T2 red: <failure message> → green`) — it is the evidence that the test was seen failing first. Refactor only when green.
