@@ -31,6 +31,22 @@ class SkillsTest(unittest.TestCase):
         self.assertIn("Status: DRAFT", blueprint)
         self.assertIn("Status: DRAFT", construct)
 
+    def test_plans_carry_acceptance_criteria_or_a_question(self):
+        _, blueprint = frontmatter(SKILLS / "blueprint" / "SKILL.md")
+        for needle in ("**Acceptance criteria**", "`AC1`", "**Open questions**", "**Request**", "Ask the person"):
+            self.assertIn(needle, blueprint)
+
+    def test_only_vet_clears_a_draft_and_construct_rechecks_it(self):
+        _, vet = frontmatter(SKILLS / "vet" / "SKILL.md")
+        _, construct = frontmatter(SKILLS / "construct" / "SKILL.md")
+        self.assertIn("Status: REVIEWED — auto-build", vet)
+        self.assertIn("Status: REVIEWED — auto-build", construct)
+        self.assertIn("kit-plancheck --auto", construct)
+        self.assertIn("never review a plan in the context that wrote it", vet)
+        self.assertIn("zero UNVERIFIABLE rows of any kind", vet)
+        self.assertRegex(vet, r"REVIEWED — auto-build` \(an earlier review cleared it; this one does not\) → put `Status: DRAFT")
+        self.assertNotIn("Status: REVIEWED", frontmatter(SKILLS / "blueprint" / "SKILL.md")[1])
+
 
 if __name__ == "__main__":
     unittest.main()
