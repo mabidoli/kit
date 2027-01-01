@@ -18,8 +18,9 @@ Needs `python3` 3.9+ and `git`. Optional: [`rtk`](https://github.com/rtk-ai/rtk)
 |---|---|
 | `/kit:prime [feature]` | Orient in a repo: parallel read-only Explore agents map stack, commands, conventions and risks into a short briefing. With a feature name it also writes `ai-tasks/<feature>/prime-report.md`. |
 | `/kit:rulesmith [generate\|audit\|from-critique]` | Generate or audit `.claude/rules/` from the real code: path-scoped rule files plus a rules map in `CLAUDE.md`, verified so every glob matches files and every folder is covered. |
-| `/kit:blueprint <task>` | Plan in plan mode, with a test plan, behavior matrix and proof commands, saved to `plans/` only after approval. |
-| `/kit:construct [plan]` | Build an approved plan with strict red → green, parallel agents only on disjoint files. |
+| `/kit:blueprint <task>` | Plan in plan mode, with numbered acceptance criteria, a test plan, behavior matrix and proof commands, saved to `plans/` only after approval. If the request does not say enough to write the acceptance criteria, it asks instead of guessing. |
+| `/kit:vet [plan]` | Review a plan before it is built: a fresh-context reviewer checks every claim the plan makes about the code, its proof and its scope, with evidence, and decides whether it may be built without your approval. Never rewrites the plan. |
+| `/kit:construct [plan]` | Build an approved or vetted plan with strict red → green, parallel agents only on disjoint files. |
 | `/kit:prove [plan\|quick]` | Run builds, suites, a stack smoke test and hostile inputs; report PASS/FAIL with real output. Never patches. |
 | `/kit:critique [target]` | Fresh-context reviewers (correctness, security, conventions + tests) in parallel; verified, ranked findings. |
 | `/kit:rootcause <bug>` | Reproduce with a failing test, trace the causal chain with evidence, write `plans/rca-*.md`. Never fixes. |
@@ -29,9 +30,11 @@ Needs `python3` 3.9+ and `git`. Optional: [`rtk`](https://github.com/rtk-ai/rtk)
 | `sitrep` | Goal / state / next for one scope, with every state claim re-verified. Claude uses it when you ask "where are we". |
 | `recall` | Find earlier sessions on this machine by topic or date (`kit-recall`). Claude uses it when you ask "what did we do about…". |
 
-**Who can run them.** You can start any skill by typing it. Claude and its subagents can also invoke every skill through the Skill tool, except `/kit:deepen`, which waits for your approval and so only runs when you type it. `/kit:blueprint` needs plan mode, which subagents do not have: run by an agent it saves the plan as `Status: DRAFT — not approved`, and `/kit:construct` refuses a DRAFT plan until you approve it.
+**Who can run them.** You can start any skill by typing it. Claude and its subagents can also invoke every skill through the Skill tool, except `/kit:deepen`, which waits for your approval and so only runs when you type it. `/kit:blueprint` needs plan mode, which subagents do not have: run by an agent it saves the plan as `Status: DRAFT — not approved`, and `/kit:construct` refuses a DRAFT plan until you approve it or `/kit:vet` clears it.
 
-The build skills form a loop: **prime → rulesmith → blueprint → construct → prove → critique**, and for bugs **rootcause → mend**. Critique's rule candidates feed back into `rulesmith from-critique`.
+**Building without your approval.** `/kit:vet` can mark an agent's DRAFT plan `Status: REVIEWED — auto-build`, and `/kit:construct` then builds it on a branch without asking, never committing or pushing. That happens only when all of these hold: the plan has the required sections and every acceptance criterion is covered by a test (`kit-plancheck`, no model involved); it has no open questions; the reviewer found no false claim; every acceptance criterion traces to your own words in the request; and no step deploys, spends money, messages people, deletes or migrates data, changes a public interface, adds a dependency, touches auth or secrets, or writes outside the repo. Otherwise the plan stays a DRAFT for you. The structure check is code; the review itself is a model following instructions, so read the Goal and Proof of anything built this way.
+
+The build skills form a loop: **prime → rulesmith → blueprint → vet → construct → prove → critique**, and for bugs **rootcause → mend**. Critique's rule candidates feed back into `rulesmith from-critique`.
 
 ## Memory: two kinds
 
@@ -52,7 +55,7 @@ All three fail open: a missing tool or an error never blocks a command, a prompt
 
 ## No network, no model calls
 
-The plugin's own code makes no network or model calls. `kit-recall` and `kit-repeats` read local files only.
+The plugin's own code makes no network or model calls. `kit-recall`, `kit-repeats` and `kit-plancheck` read local files only.
 
 ## Develop
 

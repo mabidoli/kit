@@ -1,0 +1,5 @@
+#!/bin/sh
+# kit-plancheck: is a /kit:blueprint plan complete enough to build from? (read-only, no model)
+root="$(cd "$(dirname "$0")/.." && pwd)"
+command -v python3 >/dev/null 2>&1 || { echo "kit-plancheck needs python3 (3.9+)." >&2; exit 1; }
+exec python3 "$root/lib/plancheck.py" "$@"
