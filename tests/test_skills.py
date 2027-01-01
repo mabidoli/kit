@@ -43,6 +43,8 @@ class SkillsTest(unittest.TestCase):
         self.assertIn("Status: REVIEWED — auto-build", construct)
         self.assertIn("kit-plancheck --auto", construct)
         self.assertIn("never review a plan in the context that wrote it", vet)
+        self.assertIn("zero UNVERIFIABLE rows of any kind", vet)
+        self.assertRegex(vet, r"REVIEWED — auto-build` \(an earlier review cleared it; this one does not\) → put `Status: DRAFT")
         self.assertNotIn("Status: REVIEWED", frontmatter(SKILLS / "blueprint" / "SKILL.md")[1])
 
 
